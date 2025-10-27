@@ -14,12 +14,13 @@ npm run dev
 ## Features
 
 - Pomodoro timer (25/5/15 min sessions)
-- Authentic retro Mac UI
+- My take on the retro Mac UI
 - Sound alerts
 - Session tracking and streaks
 - Picture-in-Picture timer
 - Fully customizable
 - Offline support
+- Helps if you have adhd because it plans out the amount of time dedicated to tasks and helps prevent burnout
 
 ## Tech Stack
 
