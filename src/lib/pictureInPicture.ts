@@ -9,6 +9,7 @@ class PictureInPictureManager {
   private pipWindow: PiPWindow = null;
   private isPiPOpen: boolean = false;
   private updateInterval: ReturnType<typeof setInterval> | null = null;
+  private mainWindow: Window | null = null;
 
   // Check if Document PiP API is supported
   isPiPSupported(): boolean {
@@ -44,6 +45,9 @@ class PictureInPictureManager {
   // Open using Document PiP API (Chrome 116+, Edge 116+)
   private async openDocumentPiP(): Promise<void> {
     try {
+      // Store reference to main window
+      this.mainWindow = window;
+      
       // @ts-ignore - documentPictureInPicture not in TypeScript types yet
       const pipWindow = await documentPictureInPicture.requestWindow({
         width: 500,
@@ -79,6 +83,9 @@ class PictureInPictureManager {
 
   // Open using popup window (Firefox, Safari, older browsers)
   private openPopupWindow(): void {
+    // Store reference to main window
+    this.mainWindow = window;
+    
     // Initial window size - will be resized after content loads
     // Make it tall enough to avoid scrollbars initially
     const initialWidth = 500;
@@ -303,7 +310,7 @@ class PictureInPictureManager {
             <div class="timer-display">${this.formatTime(timerState.remainingSeconds)}</div>
           </div>
           <div style="text-align: center; margin-bottom: 24px;">
-            <div>Session ${timerState.sessionsInCycle} of 4</div>
+            <div id="pip-session-indicator">Session ${timerState.sessionsInCycle} of 4</div>
           </div>
           <div class="controls-row" style="margin-bottom: 24px;">
             <button class="mac-button" id="pip-start-pause">${timerState.isRunning ? 'PAUSE' : 'START'}</button>
@@ -365,7 +372,10 @@ class PictureInPictureManager {
     if (returnBtn) {
       returnBtn.addEventListener('click', () => {
         this.closePiPWindow();
-        window.focus();
+        const mainWin = this.mainWindow || window.opener;
+        if (mainWin && !mainWin.closed) {
+          mainWin.focus();
+        }
       });
     }
   }
@@ -463,7 +473,7 @@ class PictureInPictureManager {
     }
 
     // Update session indicator
-    const sessionEl = doc.body.querySelector('div:has(> div:contains("Session"))');
+    const sessionEl = doc.getElementById('pip-session-indicator');
     if (sessionEl) {
       sessionEl.textContent = `Session ${timerState.sessionsInCycle} of 4`;
     }
@@ -519,6 +529,7 @@ class PictureInPictureManager {
     this.stopUpdateInterval();
     this.pipWindow = null;
     this.isPiPOpen = false;
+    this.mainWindow = null;
   }
 
   // Close PiP window
